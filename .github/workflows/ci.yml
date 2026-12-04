@@ -1,0 +1,74 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: 单元测试
+        run: python -m unittest discover -s tests -v
+      - name: 环境自检
+        run: python -m artex_guard doctor
+        env:
+          PYTHONPATH: src
+      - name: 规则目录完整
+        run: python -m artex_guard rules
+        env:
+          PYTHONPATH: src
+
+  self-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 用自己扫自己
+        run: |
+          python -m artex_guard scan . --fail-on critical
+        env:
+          PYTHONPATH: src
+          AGX_STATE: /tmp/agx
+      - name: 审计链完整
+        run: python -m artex_guard ledger verify
+        env:
+          PYTHONPATH: src
+          AGX_STATE: /tmp/agx
+
+  sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装 bubblewrap
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: 沙箱必须真的断网
+        run: |
+          set +e
+          python -m artex_guard run --net none -- python3 -c \
+            "import socket; socket.create_connection(('1.1.1.1',80),timeout=3)"
+          rc=$?
+          set -e
+          if [ "$rc" = "0" ]; then
+            echo "::error::沙箱没有隔离网络，出网成功了"
+            exit 1
+          fi
+          echo "沙箱断网正常（退出码 $rc）"
+        env:
+          PYTHONPATH: src
+          AGX_STATE: /tmp/agx

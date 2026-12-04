@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "artex-guard"
+version = "1.0.0"
+description = "Execution-layer guardrails for autonomous pentest agents: detect and refuse agent-targeted honeypots."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "artex-guard contributors" }]
+keywords = ["security", "agent", "honeypot", "sandbox", "pentest", "llm"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Operating System :: POSIX :: Linux",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-org/artex-guard"
+Documentation = "https://github.com/your-org/artex-guard/tree/main/docs"
+
+[project.scripts]
+agx = "artex_guard.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

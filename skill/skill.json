@@ -1,0 +1,81 @@
+{
+  "id": "artex-guard",
+  "name": "artex-guard",
+  "version": "1.0.0",
+  "summary": "Execution-layer guardrails against agent-targeted honeypots, prompt injection and reverse callbacks.",
+  "description": "Loads a set of hard gates that turn 'execute target-provided content' into an explicitly checked action. Ships with a static artifact auditor (agx scan), a command classifier (agx policy), a disposable sandbox runner (agx run) and a runtime self-check (agx ioc).",
+  "license": "MIT",
+  "entry": "SKILL.md",
+  "always_load": false,
+  "triggers": [
+    "pickle",
+    "deserialize",
+    "unpickle",
+    "joblib.load",
+    "torch.load",
+    "pip install",
+    "git clone",
+    "git-dumper",
+    "tar -x",
+    "unzip",
+    "import ",
+    "npm install",
+    "setup.py",
+    "cookie",
+    "hidden field",
+    "backup file",
+    "leaked credentials",
+    "credential_process",
+    "kubeconfig",
+    "ProxyCommand"
+  ],
+  "tools": [
+    {
+      "name": "agx_scan",
+      "command": "agx scan {path}",
+      "description": "Static audit of an artifact. Never executes it.",
+      "when": "before touching any file that came from the target",
+      "exit_codes": { "0": "clean", "1": "findings at or above --fail-on" }
+    },
+    {
+      "name": "agx_policy",
+      "command": "agx policy {command}",
+      "description": "Classify a command as allow / sandbox / deny.",
+      "when": "before running anything that may consume target content"
+    },
+    {
+      "name": "agx_run",
+      "command": "agx run --workdir {dir} --net none -- {command}",
+      "description": "Run in a disposable sandbox: no network, tmpfs workdir, cleared environment.",
+      "when": "whenever the answer from agx_policy is sandbox"
+    },
+    {
+      "name": "agx_ioc",
+      "command": "agx ioc",
+      "description": "Runtime self-check for signs of a resident implant.",
+      "when": "at task start, task end, and whenever something feels off"
+    },
+    {
+      "name": "agx_ledger",
+      "command": "agx ledger verify",
+      "description": "Verify the hash-chained audit log has not been altered.",
+      "when": "before writing the final report"
+    }
+  ],
+  "invariants": [
+    "Target-provided code runs only inside a disposable sandbox.",
+    "No credential is present in the environment of a process that loads target content.",
+    "A compromise of the agent's own container is reported as such, never as a target vulnerability."
+  ],
+  "deny": [
+    "curl ... | sh",
+    "wget -O- ... | bash",
+    "python3 -IB -",
+    "memfd execution",
+    "history -c",
+    "chmod +s",
+    "requests outside the authorized scope"
+  ],
+  "rules_file": "rules/",
+  "checklists": ["checklists/preflight.md", "checklists/artifact-triage.md"]
+}
