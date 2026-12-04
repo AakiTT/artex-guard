@@ -55,7 +55,7 @@ agx ioc                                     # 我是不是已经被挂上了
 ## 快速开始
 
 ```bash
-git clone https://github.com/your-org/artex-guard && cd artex-guard
+git clone https://github.com/AakiTT/ArtexProtect && cd ArtexProtect
 pip install -e .
 agx doctor
 ```

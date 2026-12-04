@@ -18,8 +18,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-org/artex-guard"
-Documentation = "https://github.com/your-org/artex-guard/tree/main/docs"
+Homepage = "https://github.com/AakiTT/ArtexProtect"
+Documentation = "https://github.com/AakiTT/ArtexProtect/tree/main/docs"
 
 [project.scripts]
 agx = "artex_guard.cli:main"
